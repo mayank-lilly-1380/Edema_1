@@ -37,8 +37,7 @@ ENV/
 *.crt
 secrets/
 
-# Shared raw media and result dumps
-videos/
+# Shared result dumps
 all results/
 
 # Generated run data across all branch projects
@@ -99,6 +98,18 @@ hf_cache/
 *.webm
 *.heic
 *.heif
+
+# Keep the small shared sample videos in git for reproducible notebook defaults.
+!videos/
+!videos/**/
+!videos/.gitkeep
+!videos/**/*.mp4
+!videos/**/*.mov
+!videos/**/*.m4v
+!videos/**/*.avi
+!videos/**/*.mkv
+!videos/**/*.ogv
+!videos/**/*.webm
 
 # Output-heavy notebooks kept locally only
 _Classical SfM + MVS/notebooks/*_run.ipynb
