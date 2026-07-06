@@ -1,0 +1,114 @@
+# macOS / editor noise
+.DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+* alias
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+*.executed.ipynb
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+
+# Shared raw media and result dumps
+videos/
+all results/
+
+# Generated run data across all branch projects
+**/data/runs/**
+!**/data/runs/
+!**/data/runs/.gitkeep
+**/runs/
+**/outputs/
+**/reports/
+**/exports/
+**/frames/
+**/selected_frames/
+**/model_frames/
+**/masked_frames/
+**/masks/
+**/recon/
+**/colmap/
+**/nerfstudio_data/
+**/neus/train/
+**/neus/exports/
+
+# Heavy third-party checkouts and downloaded model assets
+**/third_party/**
+!**/third_party/
+!**/third_party/README.md
+checkpoints/
+weights/
+models/
+hf_cache/
+.cache/
+
+# Heavy reconstruction artifacts
+*.ply
+*.obj
+*.glb
+*.gltf
+*.stl
+*.las
+*.laz
+*.pcd
+*.npz
+*.npy
+*.bin
+*.db
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.onnx
+
+# Raw media and generated image sequences
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.mkv
+*.ogv
+*.webm
+*.heic
+*.heif
+
+# Output-heavy notebooks kept locally only
+_Classical SfM + MVS/notebooks/*_run.ipynb
+_Neural Surface Rendering/notebooks/*.ipynb
+_Neural Surface Rendering/notebooks/old/
+
+# Training/tool logs
+wandb/
+tensorboard/
+lightning_logs/
+viewer_logs/
+*.msgpack
+config.yml

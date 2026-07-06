@@ -1,0 +1,11 @@
+# Lightweight project dependencies. Install model repositories separately; see PIPELINE.md.
+numpy>=1.26
+opencv-python>=4.8
+pandas>=2.1
+Pillow>=10
+matplotlib>=3.8
+scipy>=1.11
+trimesh>=4.0
+plotly>=5.18
+open3d>=0.18
+jupyterlab>=4

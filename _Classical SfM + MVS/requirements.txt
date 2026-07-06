@@ -1,0 +1,24 @@
+# Core — required for the always-available stages and the notebook.
+numpy
+opencv-contrib-python   # contrib build provides cv2.SIFT, cv2.aruco, etc.
+open3d
+pandas
+scipy
+scikit-learn
+matplotlib
+tqdm
+jupyterlab
+
+# ---------------------------------------------------------------------------
+# Optional — each unlocks one or more stage method options. Install only what
+# you need; the pipeline gates these and prints an install hint if missing.
+# ---------------------------------------------------------------------------
+# pycolmap            # Stage 7 pycolmap SfM (Python COLMAP bindings)
+# torch torchvision   # Stage 4 deep features (superpoint/disk/aliked)
+# lightglue           # Stage 4 deep extractors + Stage 5 LightGlue matcher
+# rembg onnxruntime   # Stage 3 rembg (U^2-Net background removal)
+# segment-anything    # Stage 3 SAM segmentation (+ a SAM checkpoint)
+# pymeshlab           # Stage 10 screened_poisson
+# trimesh             # extra mesh IO / repair helpers
+#
+# External binaries (not pip): colmap, glomap, openMVS, ffmpeg — see README.

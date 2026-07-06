@@ -1,0 +1,6 @@
+data/runs/*
+!data/runs/.gitkeep
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+anaconda_projects/

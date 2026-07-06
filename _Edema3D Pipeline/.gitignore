@@ -1,0 +1,100 @@
+# macOS / editor noise
+.DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+
+# Generated Edema3D runs and reports
+data/runs/**
+!data/runs/
+!data/runs/.gitkeep
+runs/
+outputs/
+reports/
+exports/
+frames/
+selected_frames/
+model_frames/
+masked_frames/
+masks/
+recon/
+neus/train/
+neus/exports/
+neus/nerfstudio_data/images/
+
+# Heavy reconstruction artifacts
+*.ply
+*.obj
+*.glb
+*.gltf
+*.stl
+*.las
+*.laz
+*.pcd
+*.npz
+*.npy
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.onnx
+
+# Raw media should stay outside git
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.mkv
+*.ogv
+*.webm
+*.heic
+*.heif
+
+# Model/vendor checkouts and downloaded weights
+third_party/**
+!third_party/
+!third_party/README.md
+checkpoints/
+weights/
+models/
+hf_cache/
+.cache/
+
+# Nerfstudio / training outputs
+wandb/
+tensorboard/
+lightning_logs/
+viewer_logs/
+*.msgpack
+config.yml
+

@@ -1,0 +1,16 @@
+# Data & run artifacts (large, regenerable)
+data/runs/
+data/videos/
+data/raw/
+*.ply
+*.mvs
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.conda/
+.venv/
+
+# OS
+.DS_Store

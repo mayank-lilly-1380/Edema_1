@@ -1,0 +1,12 @@
+numpy>=1.26
+opencv-python>=4.8
+Pillow>=10
+matplotlib>=3.8
+trimesh>=4.0
+plotly>=5.18
+open3d>=0.18
+jupyterlab>=4
+
+# Install PyTorch for your hardware separately.
+# VGGT source is expected at third_party/vggt or via VGGT_ROOT.
+# Nerfstudio/SDFStudio is only needed for the optional VGGT -> NeuS path.

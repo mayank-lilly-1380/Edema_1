@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Surface Rendering — Parameter Guide</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222534;
+    --border: #2e3148;
+    --accent: #7c6af7;
+    --accent2: #56cfe1;
+    --warn: #f4a261;
+    --danger: #e63946;
+    --good: #52b788;
+    --text: #e2e4f0;
+    --muted: #8b8fa8;
+    --code: #c9a7eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.6; }
+  a { color: var(--accent2); text-decoration: none; }
+
+  /* Layout */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+  header { padding: 48px 0 32px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  header p { color: var(--muted); font-size: 15px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); vertical-align: middle; margin-left: 8px; }
+
+  /* Section */
+  section { margin-bottom: 56px; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--accent2); }
+
+  /* Stage label */
+  .stage-label { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 4px; margin-bottom: 16px; }
+  .s1 { background: #1e3a5f; color: #7eb8f7; }
+  .s2 { background: #1e3a5f; color: #7eb8f7; }
+  .s3 { background: #3a2a5f; color: #c4a7f7; }
+  .s45 { background: #1e4a3a; color: #7ef7b8; }
+  .s6 { background: #4a3a1e; color: #f7c87e; }
+  .s7 { background: #4a1e2a; color: #f77eaa; }
+  .s8 { background: #2a3a1e; color: #aaf77e; }
+
+  /* Param card */
+  .param-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 16px; }
+  .param-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .param-card:hover { border-color: var(--accent); }
+  .param-name { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 14px; font-weight: 700; color: var(--code); margin-bottom: 6px; }
+  .param-default { font-family: monospace; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .param-desc { color: var(--text); font-size: 14px; line-height: 1.55; margin-bottom: 12px; }
+  .param-effect { display: flex; gap: 12px; font-size: 13px; }
+  .effect-up, .effect-down { flex: 1; padding: 8px 10px; border-radius: 6px; line-height: 1.4; }
+  .effect-up { background: #1a2e1a; border-left: 3px solid var(--good); }
+  .effect-down { background: #2e1a1a; border-left: 3px solid var(--danger); }
+  .effect-label { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .effect-up .effect-label { color: var(--good); }
+  .effect-down .effect-label { color: var(--danger); }
+
+  /* Impact bar */
+  .impact { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .impact-bar { height: 4px; border-radius: 2px; flex: 1; background: var(--surface2); }
+  .impact-fill { height: 100%; border-radius: 2px; }
+  .impact-low .impact-fill { width: 33%; background: var(--good); }
+  .impact-med .impact-fill { width: 66%; background: var(--warn); }
+  .impact-high .impact-fill { width: 100%; background: var(--danger); }
+
+  /* Object type presets */
+  .preset-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .preset-tab { padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+  .preset-tab:hover, .preset-tab.active { border-color: var(--accent); background: rgba(124,106,247,0.12); color: var(--accent); }
+  .preset-panel { display: none; }
+  .preset-panel.active { display: block; }
+  .preset-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .preset-table th { text-align: left; padding: 10px 14px; background: var(--surface2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  .preset-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .preset-table tr:last-child td { border-bottom: none; }
+  .preset-table tr:hover td { background: var(--surface2); }
+  .val { font-family: monospace; color: var(--code); font-weight: 600; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .diff { color: var(--warn); font-weight: 600; }
+
+  /* Decision guide */
+  .decision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .decision-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .decision-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  .decision-card ul { padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .decision-card ul li strong { color: var(--text); }
+  .symptom { font-size: 13px; margin-bottom: 6px; padding: 8px 12px; border-radius: 6px; background: var(--surface2); border-left: 3px solid var(--accent); }
+  .symptom strong { color: var(--text); display: block; }
+  .symptom span { color: var(--muted); }
+
+  /* Callout */
+  .callout { padding: 16px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+  .callout-info { background: #1a2433; border-left: 4px solid var(--accent2); }
+  .callout-warn { background: #2e2010; border-left: 4px solid var(--warn); }
+  code { font-family: 'SF Mono', 'Fira Code', monospace; background: var(--surface2); padding: 1px 6px; border-radius: 4px; font-size: 13px; color: var(--code); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Parameter Guide <span class="badge">Neural Surface Rendering</span></h1>
+  <p>How to tune each parameter, what it controls, and recommended starting points for common object types.</p>
+</header>
+
+<!-- ── OBJECT TYPE PRESETS ─────────────────────────────────── -->
+<section>
+  <h2>Presets by Object Type</h2>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:20px;">Select your object type to see recommended parameter values. Bold values differ from the default.</p>
+
+  <div class="preset-tabs">
+    <div class="preset-tab active" onclick="showPreset('carved')">🗿 Stone / Carved Statue</div>
+    <div class="preset-tab" onclick="showPreset('small')">☕ Small Object (cup, toy)</div>
+    <div class="preset-tab" onclick="showPreset('organic')">🦶 Organic / Body Part</div>
+    <div class="preset-tab" onclick="showPreset('smooth')">🏺 Smooth / Ceramic</div>
+    <div class="preset-tab" onclick="showPreset('large')">🏛️ Large Structure</div>
+  </div>
+
+  <!-- Stone / Carved Statue -->
+  <div class="preset-panel active" id="preset-carved">
+    <div class="callout callout-info">Stone statues have high-confidence carved texture regions but near-zero confidence on smooth stone faces. Expect bimodal confidence — raise <code>MIN_CONFIDENCE</code> to keep only carved-texture points.</div>
+    <table class="preset-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>EVERY_N_FRAMES</code></td><td><span class="val">6</span></td><td>Needs dense orbit coverage around the sculpture</td></tr>
+        <tr><td><code>MAX_FRAMES</code></td><td><span class="val">120</span></td><td></td></tr>
+        <tr><td><code>SHARPNESS_PCT</code></td><td><span class="val">25</span></td><td></td></tr>
+        <tr><td><code>FOCUS_BOX</code></td><td><span class="val">(0.05, 0.05, 0.95, 0.95)</span></td><td>Crop tightly to include full statue height</td></tr>
+        <tr><td><code>RECON_METHOD</code></td><td><span class="val diff">mast3r</span></td><td>MASt3R handles difficult stone surfaces better than DUSt3R</td></tr>
+        <tr><td><code>MAX_IMAGES</code></td><td><span class="val">16</span></td><td></td></tr>
+        <tr><td><code>MIN_CONFIDENCE</code></td><td><span class="val diff">5.0 – 10.0</span></td><td>Stone has p90 confidence 16–32 on textured areas; raise to cut smooth-stone noise</td></tr>
+        <tr><td><code>VOXEL_SIZE</code></td><td><span class="val diff">0.012 – 0.015</span></td><td>Coarser voxel averages scattered background noise</td></tr>
+        <tr><td><code>STD_RATIO</code></td><td><span class="val diff">0.8 – 1.0</span></td><td>More aggressive — stone runs produce a lot of low-density scatter</td></tr>
+        <tr><td><code>NB_NEIGHBORS</code></td><td><span class="val diff">50</span></td><td>Larger sample gives better outlier statistics on noisy clouds</td></tr>
+        <tr><td><code>POISSON_DEPTH</code></td><td><span class="val">8</span></td><td>Depth 9+ at this point density creates surface patches in empty space</td></tr>
+        <tr><td><code>DENSITY_PCT</code></td><td><span class="val diff">10 – 15</span></td><td>Trim more aggressively to remove scattered thin patches</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Small Object -->
+  <div class="preset-panel" id="preset-small">
+    <div class="callout callout-info">Small objects filmed at close range tend to have even, high-confidence coverage but the camera arc can be uneven. Keep <code>MAX_IMAGES</code> moderate and use a tight <code>FOCUS_BOX</code>.</div>
+    <table class="preset-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>EVERY_N_FRAMES</code></td><td><span class="val diff">4</span></td><td>Closer object, shorter video — extract more densely</td></tr>
+        <tr><td><code>MAX_FRAMES</code></td><td><span class="val">120</span></td><td></td></tr>
+        <tr><td><code>SHARPNESS_PCT</code></td><td><span class="val diff">30</span></td><td>Raise slightly — close-up shots can have depth-of-field blur</td></tr>
+        <tr><td><code>FOCUS_BOX</code></td><td><span class="val diff">(0.1, 0.1, 0.9, 0.9)</span></td><td>Crop tighter to eliminate table/background</td></tr>
+        <tr><td><code>MAX_IMAGES</code></td><td><span class="val diff">12</span></td><td>Smaller scene, fewer views needed</td></tr>
+        <tr><td><code>MIN_CONFIDENCE</code></td><td><span class="val">1.5 – 3.0</span></td><td>Textured objects have more uniform confidence — keep threshold low</td></tr>
+        <tr><td><code>VOXEL_SIZE</code></td><td><span class="val diff">0.004 – 0.006</span></td><td>Fine resolution — object is small in reconstruction units</td></tr>
+        <tr><td><code>STD_RATIO</code></td><td><span class="val">1.5</span></td><td>Standard — close-range scans are usually cleaner</td></tr>
+        <tr><td><code>CLUSTER_EPS</code></td><td><span class="val diff">0.03</span></td><td>Tighter clustering to separate object from any table noise</td></tr>
+        <tr><td><code>POISSON_DEPTH</code></td><td><span class="val diff">9</span></td><td>Higher depth is safe when cloud is clean and dense</td></tr>
+        <tr><td><code>DENSITY_PCT</code></td><td><span class="val">4 – 5</span></td><td>Conservative trim — the cloud is already clean</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Organic / Body Part -->
+  <div class="preset-panel" id="preset-organic">
+    <div class="callout callout-warn">Feet, hands, and faces have smooth gradients and skin texture. Watch out for floor/background leaking into the cloud — a tight <code>FOCUS_BOX</code> and <code>MASK_METHOD='grabcut'</code> help. The floor plane will likely dominate the Poisson mesh if not removed.</div>
+    <table class="preset-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>EVERY_N_FRAMES</code></td><td><span class="val">6</span></td><td></td></tr>
+        <tr><td><code>FOCUS_BOX</code></td><td><span class="val diff">(0.05, 0.30, 0.95, 0.98)</span></td><td>Crop top to remove the leg/knee; keep full foot</td></tr>
+        <tr><td><code>MASK_METHOD</code></td><td><span class="val diff">grabcut</span></td><td>GrabCut isolates the foot from the floor — check the contact sheet</td></tr>
+        <tr><td><code>MASK_BOX</code></td><td><span class="val diff">(0.05, 0.05, 0.95, 0.95)</span></td><td>GrabCut foreground hint — generous, avoid clipping toes</td></tr>
+        <tr><td><code>MIN_CONFIDENCE</code></td><td><span class="val">1.5 – 2.5</span></td><td>Skin has moderate confidence; keep low to preserve detail</td></tr>
+        <tr><td><code>VOXEL_SIZE</code></td><td><span class="val diff">0.005</span></td><td>Fine — capture toe/wrinkle detail</td></tr>
+        <tr><td><code>STD_RATIO</code></td><td><span class="val diff">1.0</span></td><td>Moderately aggressive — floor points tend to survive otherwise</td></tr>
+        <tr><td><code>CLUSTER_EPS</code></td><td><span class="val diff">0.04</span></td><td>Tighter to separate foot from floor cluster</td></tr>
+        <tr><td><code>POISSON_DEPTH</code></td><td><span class="val diff">9</span></td><td>Fine mesh needed to capture toe geometry</td></tr>
+        <tr><td><code>DENSITY_PCT</code></td><td><span class="val diff">8</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Smooth Ceramic -->
+  <div class="preset-panel" id="preset-smooth">
+    <div class="callout callout-warn">Smooth, featureless surfaces (ceramic vases, plastic containers) give MASt3R very little texture to match on. Confidence will be low across most views. Results may be poor regardless of parameters — consider painting on temporary texture markers or using structured light instead.</div>
+    <table class="preset-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>EVERY_N_FRAMES</code></td><td><span class="val diff">4</span></td><td>More views compensates for weak per-view confidence</td></tr>
+        <tr><td><code>MAX_IMAGES</code></td><td><span class="val diff">16</span></td><td>Max views — every extra view helps on featureless surfaces</td></tr>
+        <tr><td><code>COARSE_ITERS</code></td><td><span class="val diff">150</span></td><td>More iterations to converge on weak signal</td></tr>
+        <tr><td><code>FINE_ITERS</code></td><td><span class="val diff">150</span></td><td></td></tr>
+        <tr><td><code>MIN_CONFIDENCE</code></td><td><span class="val diff">0.5 – 1.0</span></td><td>Keep low — smooth surfaces have uniformly low confidence, raising it removes everything</td></tr>
+        <tr><td><code>VOXEL_SIZE</code></td><td><span class="val diff">0.008</span></td><td></td></tr>
+        <tr><td><code>STD_RATIO</code></td><td><span class="val diff">2.0</span></td><td>Gentler removal — don't throw away the sparse-but-valid surface points</td></tr>
+        <tr><td><code>POISSON_DEPTH</code></td><td><span class="val diff">7</span></td><td>Lower depth is more forgiving of sparse, noisy clouds</td></tr>
+        <tr><td><code>DENSITY_PCT</code></td><td><span class="val diff">2</span></td><td>Very gentle trim — the cloud is already sparse</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Large Structure -->
+  <div class="preset-panel" id="preset-large">
+    <div class="callout callout-info">Large structures (building facades, monuments &gt;2m) produce very large point clouds. Coarser voxel sizes keep memory manageable. The camera orbit may be impractical — a partial arc still works but check the pose gate.</div>
+    <table class="preset-table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td><code>EVERY_N_FRAMES</code></td><td><span class="val diff">10</span></td><td>Longer video, keep total frame count manageable</td></tr>
+        <tr><td><code>MAX_FRAMES</code></td><td><span class="val diff">80</span></td><td>Fewer frames — MASt3R memory and runtime scale with input count</td></tr>
+        <tr><td><code>MAX_IMAGES</code></td><td><span class="val diff">12</span></td><td>12 evenly-spaced from the extracted pool</td></tr>
+        <tr><td><code>MIN_CONFIDENCE</code></td><td><span class="val diff">3.0</span></td><td>Large scenes have varied confidence; moderate threshold</td></tr>
+        <tr><td><code>VOXEL_SIZE</code></td><td><span class="val diff">0.03 – 0.05</span></td><td>Coarse — 1 point per 3–5 cm is enough for a building</td></tr>
+        <tr><td><code>STD_RATIO</code></td><td><span class="val">1.2</span></td><td></td></tr>
+        <tr><td><code>CLUSTER_EPS</code></td><td><span class="val diff">0.15</span></td><td>Larger radius to keep distant parts of the same structure connected</td></tr>
+        <tr><td><code>POISSON_DEPTH</code></td><td><span class="val diff">7</span></td><td>Lower depth is appropriate — large scene, coarser cloud</td></tr>
+        <tr><td><code>TARGET_TRIANGLES</code></td><td><span class="val diff">300_000</span></td><td>More triangles for larger surface area</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── PARAMETER REFERENCE ─────────────────────────────────── -->
+<section>
+  <h2>Parameter Reference</h2>
+
+  <!-- Stage 1-2 -->
+  <div class="stage-label s1">Stage 1–2 — Frame Extraction &amp; Quality</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+
+    <div class="param-card">
+      <div class="param-name">EVERY_N_FRAMES</div>
+      <div class="param-default">default: 6</div>
+      <div class="param-desc">Extract one frame every N frames from the video. Controls how densely the turntable is sampled before the quality filter runs.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Lower (4–6)</div>More frames → better orbit coverage, catches fast-moving angles</div>
+        <div class="effect-down"><div class="effect-label">Higher (10–15)</div>Fewer frames → faster, but may miss unique angles; okay for slow steady pans</div>
+      </div>
+      <div class="impact impact-med"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Medium</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">MAX_FRAMES</div>
+      <div class="param-default">default: 120</div>
+      <div class="param-desc">Hard cap on extracted frames regardless of video length. Prevents very long videos from generating thousands of frames.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher</div>More candidate frames for the quality filter to pick from</div>
+        <div class="effect-down"><div class="effect-label">Lower</div>Faster extraction; necessary for very long or high-fps videos</div>
+      </div>
+      <div class="impact impact-low"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Low</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">SHARPNESS_PCT</div>
+      <div class="param-default">default: 25</div>
+      <div class="param-desc">Drop frames below this Laplacian sharpness percentile. Removes motion-blurred and out-of-focus frames before reconstruction.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (40–60)</div>Stricter — keeps only the sharpest frames; risks losing unique viewpoints</div>
+        <div class="effect-down"><div class="effect-label">Lower (10–20)</div>More permissive — keeps slightly blurry frames; better if scene has depth-of-field issues</div>
+      </div>
+      <div class="impact impact-med"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Medium</span></div>
+    </div>
+
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage-label s3">Stage 3 — Crop &amp; Mask</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+
+    <div class="param-card">
+      <div class="param-name">FOCUS_BOX</div>
+      <div class="param-default">default: (0.05, 0.05, 0.95, 0.95) — (Left, Top, Right, Bottom)</div>
+      <div class="param-desc">Normalised crop applied to every frame before reconstruction. Eliminates background, floor, and irrelevant regions. MASt3R only sees what's inside the box. <strong>Check the contact sheet before proceeding.</strong></div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Tighter box</div>Less background for MASt3R to be confused by; faster reconstruction</div>
+        <div class="effect-down"><div class="effect-label">Wrong crop</div>Clips the object (cuts head/feet) → incomplete reconstruction on that side</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">MASK_METHOD / MASK_BOX</div>
+      <div class="param-default">default: 'none' / (0.02, 0.02, 0.98, 0.98)</div>
+      <div class="param-desc"><code>'none'</code>: no masking (recommended unless background leaks badly).<br><code>'grabcut'</code>: uses <code>MASK_BOX</code> as a foreground hint to separate object from background. Inspect the masked contact sheet — GrabCut fails on low-contrast edges.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">grabcut</div>Removes floor/wall bleed; helpful for feet, objects on tables</div>
+        <div class="effect-down"><div class="effect-label">grabcut (bad case)</div>Can erode object edges or leak onto background — always check sheet</div>
+      </div>
+      <div class="impact impact-med"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Medium</span></div>
+    </div>
+
+  </div>
+
+  <!-- Stage 4+5 -->
+  <div class="stage-label s45">Stage 4+5 — Reconstruction (⏱ 30–60 min)</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+
+    <div class="param-card">
+      <div class="param-name">RECON_METHOD</div>
+      <div class="param-default">default: 'mast3r'</div>
+      <div class="param-desc">Which pose-free reconstruction model to use.<br>
+        <strong>mast3r</strong>: best quality, handles difficult surfaces, 2024 NAVER.<br>
+        <strong>dust3r</strong>: predecessor to MASt3R, weaker on smooth surfaces but faster.<br>
+        <strong>vggt</strong>: single forward pass (much faster), requires separate notebook, experimental.
+      </div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">mast3r</div>Best for textured, complex, or difficult surfaces</div>
+        <div class="effect-down"><div class="effect-label">vggt</div>10× faster but less robust; good for textured objects in controlled conditions</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">MAX_IMAGES</div>
+      <div class="param-default">default: 16</div>
+      <div class="param-desc">Number of evenly-spaced frames passed to MASt3R. More views = better coverage but exponentially more GPU memory and time. The runner evenly samples from the quality-filtered pool.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (16–20)</div>Better orbit coverage, fewer blind spots on complex geometry</div>
+        <div class="effect-down"><div class="effect-label">Lower (8–12)</div>Faster, less memory; may miss occlusions on complex objects</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">COARSE_ITERS / FINE_ITERS</div>
+      <div class="param-default">default: 100 / 100</div>
+      <div class="param-desc">Optimisation iterations for the two-stage MASt3R alignment. Coarse aligns camera poses globally; fine refines point-level detail. Higher = better quality but longer runtime. Below 60 risks unconverged cameras.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (150–200)</div>Better convergence on hard scenes (smooth surfaces, few overlapping views)</div>
+        <div class="effect-down"><div class="effect-label">Lower (60–80)</div>Faster iteration; adequate when scene has strong texture and good orbit</div>
+      </div>
+      <div class="impact impact-med"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Medium</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">MIN_CONFIDENCE</div>
+      <div class="param-default">default: 5.0</div>
+      <div class="param-desc">MASt3R assigns a confidence score (0–∞) to every dense 3D point. Points below this threshold are discarded before the point cloud is saved. This is the single most important parameter for cloud quality.
+        <br><br>
+        Stone / outdoor: check <code>per_view_metrics.json</code> — use ~30% of the p90 value.<br>
+        Textured objects: 1.0–2.0 is usually fine.<br>
+        Smooth surfaces: 0.5–1.0 (keep everything).
+      </div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (8–15)</div>Keeps only high-confidence geometry → cleaner cloud, fewer background points, but may lose detail</div>
+        <div class="effect-down"><div class="effect-label">Lower (0.5–2)</div>Keeps more points including uncertain ones → denser but noisier cloud</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+  </div>
+
+  <!-- Stage 6 -->
+  <div class="stage-label s6">Stage 6 — Cloud Cleanup</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+
+    <div class="param-card">
+      <div class="param-name">VOXEL_SIZE</div>
+      <div class="param-default">default: 0.012 (reconstruction units)</div>
+      <div class="param-desc">Downsamples the cloud to one point per voxel (3D grid cell). Removes duplicate / near-duplicate points and averages out fine-grained noise. Think of it as the "resolution floor" of your cleaned cloud.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Larger (0.015–0.02)</div>Coarser — aggressively reduces scatter, smooths fine noise, smaller cloud. Good when cloud has many scattered background points.</div>
+        <div class="effect-down"><div class="effect-label">Smaller (0.004–0.008)</div>Finer — preserves more detail but keeps more noise. Only useful when cloud is already clean.</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">NB_NEIGHBORS / STD_RATIO</div>
+      <div class="param-default">default: 30 / 1.2</div>
+      <div class="param-desc">Statistical outlier removal. For each point, compute average distance to its <code>NB_NEIGHBORS</code> nearest neighbours. If that distance exceeds <code>mean + STD_RATIO × std</code>, the point is removed as an outlier.
+        <br><br>
+        <strong>STD_RATIO is the key lever</strong>: lower = more aggressive removal.
+      </div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Lower STD_RATIO (0.8–1.0)</div>Removes more points — good when cloud has scattered background noise that survived voxel step</div>
+        <div class="effect-down"><div class="effect-label">Higher STD_RATIO (1.5–2.0)</div>Gentler — preserves sparse but valid surface points; use on smooth/sparse objects</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">CLUSTER_EPS / CLUSTER_MIN_PTS</div>
+      <div class="param-default">default: 0.05 / 30</div>
+      <div class="param-desc">DBSCAN clustering. Groups points that are within <code>CLUSTER_EPS</code> distance of each other into clusters; keeps only the largest cluster. Intended to discard small isolated noise blobs far from the main object.
+        <br><br>
+        <strong>Warning:</strong> if EPS is too large, all noise connects to the main object as one cluster and DBSCAN does nothing useful.
+      </div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Smaller EPS (0.02–0.03)</div>Tighter — better at separating small isolated blobs from the main object; risk of splitting the object itself</div>
+        <div class="effect-down"><div class="effect-label">Larger EPS (0.08–0.15)</div>For large objects or structures where parts may be genuinely far apart</div>
+      </div>
+      <div class="impact impact-med"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Medium</span></div>
+    </div>
+
+  </div>
+
+  <!-- Stage 7 -->
+  <div class="stage-label s7">Stage 7 — Surface Mesh</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+
+    <div class="param-card">
+      <div class="param-name">POISSON_DEPTH</div>
+      <div class="param-default">default: 8</div>
+      <div class="param-desc">Controls the octree resolution for Screened Poisson reconstruction. Cell size ≈ object_extent / 2^depth. At depth 9 with a 1.2m object, cells are ~2.3mm — finer than the point spacing from a 0.012 voxel, which creates surface patches in empty space.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (9–10)</div>Finer mesh — only beneficial if cloud is genuinely dense and clean (e.g. small textured objects). Crashes or produces scatter on noisy clouds.</div>
+        <div class="effect-down"><div class="effect-label">Lower (7–8)</div>Coarser but more robust — better for noisy or sparse clouds. Use 7 for large structures or smooth objects.</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">DENSITY_PCT</div>
+      <div class="param-default">default: 5</div>
+      <div class="param-desc">After Poisson, each vertex has a support density value. Vertices below the <code>DENSITY_PCT</code> percentile are removed. This trims thin, poorly-supported surface patches that Poisson generates in empty space near sparse points.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (15–25)</div>More aggressive trim — removes scattered thin patches → solid mesh. Use when mesh looks fragmented or "speckled".</div>
+        <div class="effect-down"><div class="effect-label">Lower (2–5)</div>Conservative — keeps more surface including thin boundary patches; needed when cloud is sparse</div>
+      </div>
+      <div class="impact impact-high"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>High</span></div>
+    </div>
+
+    <div class="param-card">
+      <div class="param-name">TARGET_TRIANGLES</div>
+      <div class="param-default">default: 150_000</div>
+      <div class="param-desc">If the Poisson mesh exceeds this count, quadric decimation simplifies it down to this target. Only affects performance and file size — does not change topology.</div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Higher (200k–500k)</div>More detail preserved after decimation; larger file, slower to view</div>
+        <div class="effect-down"><div class="effect-label">Lower (50k–100k)</div>Smaller, faster to load; sufficient for visualisation and basic measurement</div>
+      </div>
+      <div class="impact impact-low"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Low</span></div>
+    </div>
+
+  </div>
+
+  <!-- Stage 8 -->
+  <div class="stage-label s8">Stage 8 — Measurement</div>
+  <div class="param-grid" style="margin-bottom:32px;">
+    <div class="param-card">
+      <div class="param-name">MM_PER_UNIT</div>
+      <div class="param-default">default: None</div>
+      <div class="param-desc">Reconstructions have arbitrary scale. Set this once you have a calibration reference: measure a known-size object in the reconstruction and divide by its real-world mm size.
+        <br><br>
+        Example: reference cube is 100mm wide, appears as 0.42 units → <code>MM_PER_UNIT = 100 / 0.42 ≈ 238</code>.
+      </div>
+      <div class="param-effect">
+        <div class="effect-up"><div class="effect-label">Set</div>Outputs length/width/height in mm</div>
+        <div class="effect-down"><div class="effect-label">None</div>Outputs in arbitrary reconstruction units — still useful for shape comparison</div>
+      </div>
+      <div class="impact impact-low"><span>Impact</span><div class="impact-bar"><div class="impact-fill"></div></div><span>Low (unless you need real-world scale)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIAGNOSTIC GUIDE ─────────────────────────────────── -->
+<section>
+  <h2>Diagnosing Problems</h2>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div class="symptom"><strong>Mesh looks like scattered speckles / fragments</strong><span>Cloud has too many background scatter points. Raise <code>STD_RATIO</code> lower (try 0.8), increase <code>VOXEL_SIZE</code> to 0.015. If still bad, do a new MASt3R run with higher <code>MIN_CONFIDENCE</code>.</span></div>
+    <div class="symptom"><strong>Mesh is solid but missing large parts of the object</strong><span>Cloud too sparse after cleanup. Lower <code>STD_RATIO</code>, reduce <code>VOXEL_SIZE</code>, or reduce <code>MIN_CONFIDENCE</code>. Also check <code>FOCUS_BOX</code> isn't clipping the object.</span></div>
+    <div class="symptom"><strong>Very few points in cloud after MASt3R (< 50k)</strong><span><code>MIN_CONFIDENCE</code> is too high for this object type. Lower it and re-run MASt3R. Check <code>per_view_metrics.json</code> to see the actual confidence distribution.</span></div>
+    <div class="symptom"><strong>Camera pose gate fails / erratic camera path</strong><span>Poor video orbit. One camera far from the others inflates the max step distance. Trim outlier frames manually or re-capture with a steadier orbit.</span></div>
+    <div class="symptom"><strong>DBSCAN finds only 1 cluster (no cleanup)</strong><span><code>CLUSTER_EPS</code> is too large — noise is connected to the object. Lower EPS to 0.02–0.03. Or rely on <code>STD_RATIO</code> instead.</span></div>
+    <div class="symptom"><strong>Kernel crashes in Stage 7 or 8</strong><span>Open3D OBB segfaults on NaN vertices (fixed in <code>s08_measure.py</code>). If mesh viz crashes, lower <code>max_triangles</code> in the <code>viz.mesh_figure</code> call.</span></div>
+    <div class="symptom"><strong>Stage 4+5 runs every time (won't skip)</strong><span>The skip check looks for <code>recon/mast3r_result.json</code>. If missing, re-run triggers. Check the file exists in the run's <code>recon/</code> folder.</span></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+function showPreset(id) {
+  document.querySelectorAll('.preset-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.preset-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('preset-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
